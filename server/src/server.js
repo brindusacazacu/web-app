@@ -41,6 +41,16 @@ app.get("*", (req, res) => {
 });
 
 // =========================
+// Error handler (ex: ID invalid -> 404, nu crash)
+// =========================
+app.use((err, req, res, next) => {
+  if (err?.name === "CastError") return res.status(404).json({ error: "Not found" });
+  if (err?.name === "ValidationError") return res.status(400).json({ error: err.message });
+  console.error(err);
+  res.status(500).json({ error: "Server error" });
+});
+
+// =========================
 // Start server + DB
 // =========================
 const PORT = process.env.PORT || 4000;

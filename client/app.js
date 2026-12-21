@@ -1,7 +1,8 @@
 // =========================
 // API + Session (MongoDB Atlas via backend)
 // =========================
-const API_BASE = "http://localhost:4000/api";
+// Relativ: frontend-ul e servit de același server Express
+const API_BASE = "/api";
 
 const SESSION_KEYS = {
     TOKEN: "recipes_token",
@@ -342,7 +343,7 @@ function recipeCard(recipe) {
 
       try {
         const token = getToken();
-        const r = await fetch(`/api/recipes/${recipeId}/favorite`, {
+        const r = await fetch(`${API_BASE}/recipes/${recipeId}/favorite`, {
           method: "POST",
           headers: { "Authorization": `Bearer ${token}` }
         });
@@ -391,7 +392,7 @@ async function fetchFavoriteIds() {
   const token = getToken();
   if (!token) return [];
 
-  const r = await fetch(`/api/recipes/favorites/me`, {
+  const r = await fetch(`${API_BASE}/recipes/favorites/me`, {
     headers: { "Authorization": `Bearer ${token}` }
   });
   const list = await r.json();
@@ -428,7 +429,7 @@ async function loadFavorites() {
 
   try {
     const token = getToken();
-    const r = await fetch(`/api/recipes/favorites/me`, {
+    const r = await fetch(`${API_BASE}/recipes/favorites/me`, {
       headers: { "Authorization": `Bearer ${token}` }
     });
     const favorites = await r.json();
@@ -632,7 +633,7 @@ function openRecipeModal(recipe) {
 
                 // cache simplu (evită request la fiecare deschidere de modal)
                 if (!window.__FAV_CACHE__) {
-                    const r = await fetch(`/api/recipes/favorites/me`, {
+                    const r = await fetch(`${API_BASE}/recipes/favorites/me`, {
                         headers: { "Authorization": `Bearer ${token}` }
                     });
                     const favList = await r.json(); // array de rețete populate (sau ids, depinde cum ai implementat)
@@ -654,7 +655,7 @@ function openRecipeModal(recipe) {
                 const token = getToken();
                 if (!token) return alert("Trebuie să fii logată ca să salvezi favorite.");
 
-                const r = await fetch(`/api/recipes/${recipeId}/favorite`, {
+                const r = await fetch(`${API_BASE}/recipes/${recipeId}/favorite`, {
                     method: "POST",
                     headers: { "Authorization": `Bearer ${token}` }
                 });

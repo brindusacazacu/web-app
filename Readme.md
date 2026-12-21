@@ -18,6 +18,8 @@ Aplicația poate fi folosită și în mod Guest (fără cont), cu acces doar la 
     Autentificare (Login)
     Adăugare rețete noi
     Editare și ștergere doar a rețetelor proprii
+    Rețete preferate (Favorite)
+    Contul meu: vizualizare nume/email și schimbare parolă
     Toate datele sunt salvate în MongoDB Atlas
 
 # ------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +80,8 @@ web-app/
    │  │  └─ Recipe.js
    │  └─ middleware/
    │     └─ auth.js
-   ├─ .env
+   ├─ .env.example
+   ├─ .env           (nu se urcă pe git)
    └─ package.json
 
 # ------------------------------------------------------------------------------------------------------------------------
@@ -94,11 +97,11 @@ web-app/
     cd server
     npm install
 ```
-3️⃣ Creează fișierul .env
+3️⃣ Creează fișierul .env (copiază `server/.env.example` în `server/.env` și completează valorile)
 ```sh
     PORT=4000
-    MONGODB_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/retete
-    JWT_SECRET=super_secret_key
+    MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/retete
+    JWT_SECRET=<un-sir-lung-si-aleator>
 ```
 4️⃣ Pornește serverul
 ```sh
@@ -114,3 +117,5 @@ Autentificare bazată pe JWT
 Token-ul este salvat în localStorage
 Rutele de creare/editare/ștergere sunt protejate
 Un utilizator poate modifica doar propriile rețete
+Schimbarea parolei cere parola actuală (POST /api/auth/change-password)
+Fișierul .env nu se urcă pe git (vezi .gitignore)
