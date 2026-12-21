@@ -20,6 +20,10 @@
 
         <nav class="nav">
             <span id="helloUser" class="hello"></span>
+
+            <button class="btn ghost" id="toggleFilterBtn" type="button">Filtrare</button>
+            <button class="btn" id="openAddRecipeBtn" type="button">Adaugă rețetă</button>
+
             <a class="btn ghost" href="login.html" id="loginBtn">Login</a>
             <a class="btn ghost" href="signup.html" id="signupBtn">Signup</a>
             <button class="btn danger" id="logoutBtn" style="display:none;">Logout</button>
@@ -27,11 +31,15 @@
     </header>
 
     <main class="container">
-        <section class="panel">
+
+        <!-- SPLIT VIEW: FILTRARE (stânga) + REȚETE (dreapta) -->
+        <!-- Ascuns implicit. Se deschide din butonul de sus "Filtrare" -->
+        <section class="panel hidden" id="filterSplitPanel">
             <h1>Rețete</h1>
 
             <div class="grid-2">
-                <div class="card">
+                <!-- FILTRARE -->
+                <div class="card" id="filterCard">
                     <h2>Filtrare după ingredientele principale</h2>
                     <p class="muted">
                         Scrie ce ingrediente ai (separate prin virgulă). Se afișează doar rețetele
@@ -48,95 +56,25 @@
                     <div class="field">
                         <label for="haveInput">Ingrediente pe care le ai</label>
                         <input id="haveInput" type="text" placeholder="ex: piept de pui, unt, smântână, roșii pasate">
-                        <small class="hint">Tip: poți folosi și butonul „Folosește ingredientele din rețetă” din pagina
-                            unei rețete.</small>
+                        <small class="hint">
+                            Tip: poți folosi și butonul „Folosește ingredientele din rețetă” din pagina unei rețete.
+                        </small>
                     </div>
 
                     <div class="actions">
-                        <button class="btn" id="applyFilterBtn">Aplică filtrul</button>
-                        <button class="btn ghost" id="clearFilterBtn">Șterge filtrul</button>
+                        <button class="btn" id="applyFilterBtn" type="button">Aplică filtrul</button>
+                        <button class="btn ghost" id="clearFilterBtn" type="button">Șterge filtrul</button>
                     </div>
 
                     <div class="chips" id="activeFilterChips" aria-label="Ingrediente active"></div>
                 </div>
 
-                <div class="card">
-                    <h2>Adaugă o rețetă nouă</h2>
-                    <p class="muted">
-                        Poți adăuga rețete și ca Guest (se salvează local în browser).
-                    </p>
-
-                    <form id="addRecipeForm">
-                        <div class="grid-2">
-                            <div class="field">
-                                <label for="rName">Denumire *</label>
-                                <input id="rName" required placeholder="ex: Butter Chicken">
-                            </div>
-                            <div class="field">
-                                <label for="rImage">Imagine (URL) *</label>
-                                <input id="rImage" required placeholder="https://...jpg/png">
-                            </div>
-                        </div>
-
-                        <div class="grid-3">
-                            <div class="field">
-                                <label for="rTime">Timp total (minute) *</label>
-                                <input id="rTime" required type="number" min="1" placeholder="45">
-                            </div>
-                            <div class="field">
-                                <label for="rServings">Porții *</label>
-                                <input id="rServings" required type="number" min="1" placeholder="4">
-                            </div>
-                            <div class="field">
-                                <label for="rCategory">Categorie</label>
-                                <input id="rCategory" placeholder="Fel principal / Desert etc.">
-                            </div>
-                        </div>
-
-                        <div class="field">
-                            <label for="rMain">Ingrediente principale (obligatorii) *</label>
-                            <textarea id="rMain" required rows="4" placeholder="Format: ingredient - gramaj
-ex:
-piept de pui - 500 g
-roșii pasate - 300 g
-smântână de gătit - 200 ml"></textarea>
-                            <small class="hint">Acestea sunt ingredientele folosite la filtrare.</small>
-                        </div>
-
-                        <div class="field">
-                            <label for="rSecondary">Ingrediente secundare (opțional)</label>
-                            <textarea id="rSecondary" rows="3"
-                                placeholder="ex: sare, piper, chili, mix condimente"></textarea>
-                        </div>
-
-                        <div class="field">
-                            <label for="rDesc">Descriere / Cum se prepară *</label>
-                            <textarea id="rDesc" required rows="5" placeholder="Pașii de preparare..."></textarea>
-                        </div>
-
-                        <div class="actions">
-                            <button class="btn" type="submit" id="saveRecipeBtn">Salvează rețeta</button>
-                            <button class="btn ghost" type="button" id="cancelEditBtn" style="display:none;">Anulează
-                                editarea</button>
-                            <button class="btn ghost" type="button" id="seedBtn">Încarcă rețete demo</button>
-                        </div>
-
-
-                        <p class="muted tiny">* câmp obligatoriu</p>
-                    </form>
-                </div>
+                <!-- AICI se montează panelul cu rețete când filtrarea e deschisă -->
+                <div id="filterResultsMount"></div>
             </div>
         </section>
 
-        <section class="panel">
-            <div class="panel-head">
-                <h2 id="resultsTitle">Toate rețetele</h2>
-                <div class="muted" id="resultsMeta"></div>
-            </div>
-
-            <div class="recipes-grid" id="recipesGrid"></div>
-        </section>
-
+        <!-- PANEL FAVORITE -->
         <section class="panel" id="favoritesPanel" style="display:none;">
             <div class="panel-head">
                 <h2>Preferatele mele</h2>
@@ -146,7 +84,98 @@ smântână de gătit - 200 ml"></textarea>
             <div class="recipes-grid" id="favoritesGrid"></div>
         </section>
 
-        <!-- Modal detalii rețetă -->
+        <!-- PANEL REȚETE (DEFAULT VIEW: doar rețetele) -->
+        <!-- IMPORTANT: are id="recipesPanel" ca să-l putem muta în split view -->
+        <section class="panel" id="recipesPanel">
+            <div class="panel-head">
+                <h2 id="resultsTitle">Toate rețetele</h2>
+                <div class="muted" id="resultsMeta"></div>
+            </div>
+
+            <div class="recipes-grid" id="recipesGrid"></div>
+        </section>
+
+        <!-- MODAL: ADAUGĂ / EDITEAZĂ REȚETĂ -->
+        <!-- Aici am mutat cardul "Adaugă o rețetă nouă" (form-ul tău) -->
+        <div class="modal" id="addRecipeModal" aria-hidden="true">
+            <div class="modal-backdrop" data-close="true"></div>
+            <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+                <div class="modal-head">
+                    <h3 id="addModalTitle">Adaugă / editează rețetă</h3>
+                    <button class="icon-btn" id="closeAddModalBtn" aria-label="Închide">✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="card" style="margin:0;">
+                        <h2>Adaugă o rețetă nouă</h2>
+                        <p class="muted">
+                            Poți adăuga rețete și ca Guest (se salvează local în browser).
+                        </p>
+
+                        <form id="addRecipeForm">
+                            <div class="grid-2">
+                                <div class="field">
+                                    <label for="rName">Denumire *</label>
+                                    <input id="rName" required placeholder="ex: Butter Chicken">
+                                </div>
+                                <div class="field">
+                                    <label for="rImage">Imagine (URL) *</label>
+                                    <input id="rImage" required placeholder="https://...jpg/png">
+                                </div>
+                            </div>
+
+                            <div class="grid-3">
+                                <div class="field">
+                                    <label for="rTime">Timp total (minute) *</label>
+                                    <input id="rTime" required type="number" min="1" placeholder="45">
+                                </div>
+                                <div class="field">
+                                    <label for="rServings">Porții *</label>
+                                    <input id="rServings" required type="number" min="1" placeholder="4">
+                                </div>
+                                <div class="field">
+                                    <label for="rCategory">Categorie</label>
+                                    <input id="rCategory" placeholder="Fel principal / Desert etc.">
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label for="rMain">Ingrediente principale (obligatorii) *</label>
+                                <textarea id="rMain" required rows="4" placeholder="Format: ingredient - gramaj
+ex:
+piept de pui - 500 g
+roșii pasate - 300 g
+smântână de gătit - 200 ml"></textarea>
+                                <small class="hint">Acestea sunt ingredientele folosite la filtrare.</small>
+                            </div>
+
+                            <div class="field">
+                                <label for="rSecondary">Ingrediente secundare (opțional)</label>
+                                <textarea id="rSecondary" rows="3"
+                                    placeholder="ex: sare, piper, chili, mix condimente"></textarea>
+                            </div>
+
+                            <div class="field">
+                                <label for="rDesc">Descriere / Cum se prepară *</label>
+                                <textarea id="rDesc" required rows="5" placeholder="Pașii de preparare..."></textarea>
+                            </div>
+
+                            <div class="actions">
+                                <button class="btn" type="submit" id="saveRecipeBtn">Salvează rețeta</button>
+                                <button class="btn ghost" type="button" id="cancelEditBtn" style="display:none;">
+                                    Anulează editarea
+                                </button>
+                                <button class="btn ghost" type="button" id="seedBtn">Încarcă rețete demo</button>
+                            </div>
+
+                            <p class="muted tiny">* câmp obligatoriu</p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal detalii rețetă (rămâne neschimbat) -->
         <div class="modal" id="recipeModal" aria-hidden="true">
             <div class="modal-backdrop" data-close="true"></div>
             <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -157,6 +186,66 @@ smântână de gătit - 200 ml"></textarea>
                 <div class="modal-body" id="modalBody"></div>
             </div>
         </div>
+        <!-- Modal contul meu -->
+        <div class="modal" id="accountModal" aria-hidden="true">
+            <div class="modal-backdrop" data-close="true"></div>
+            <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+                <div class="modal-head">
+                    <h3 id="accountTitle">Contul meu</h3>
+                    <button class="icon-btn" id="closeAccountModalBtn" aria-label="Închide">✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="field">
+                        <label>Nume</label>
+                        <input id="accName" disabled>
+                    </div>
+
+                    <div class="field">
+                        <label>Email</label>
+                        <input id="accEmail" disabled>
+                    </div>
+
+                    <div class="field">
+                        <label>Parolă</label>
+
+                        <div class="password-row">
+                            <!-- nu există parola reală de afișat; o mascăm și arătăm mesaj -->
+                            <input id="accPassword" disabled value="••••••••">
+                            <button class="icon-btn" id="toggleAccPasswordBtn" type="button"
+                                aria-label="Arată / ascunde parola">👁</button>
+                        </div>
+
+                        <small class="hint" id="accPasswordHint">
+                            Din motive de securitate, parola nu poate fi afișată. Poți doar să o schimbi.
+                        </small>
+                    </div>
+
+                    <div class="card" style="margin-top:14px;">
+                        <h3 style="margin-bottom:6px;">Schimbă parola</h3>
+                        <p class="muted" style="margin-top:0;">Aici scrii parola nouă. Ochiul doar o arată/ascunde.</p>
+
+                        <div class="field">
+                            <label>Parola nouă</label>
+                            <div class="password-row">
+                                <input id="newPassword" type="password" placeholder="Noua parolă">
+                                <button class="icon-btn" id="toggleNewPasswordBtn" type="button"
+                                    aria-label="Arată / ascunde parola nouă">👁</button>
+                            </div>
+                        </div>
+
+                        <div class="actions">
+                            <button class="btn ghost" type="button" id="saveNewPasswordBtn">Salvează parola</button>
+                        </div>
+
+                        <small class="hint">
+                            Notă: pentru salvare reală trebuie un endpoint backend (ex: /api/auth/change-password).
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <footer class="footer">

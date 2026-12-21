@@ -165,6 +165,54 @@ function recipeMatches(recipe, userHaveList) {
 function el(id) { return document.getElementById(id); }
 let editingRecipeId = null;
 
+function openAccountModal() {
+  const user = getCurrentUser();
+  if (!user) return;
+
+  el("accName").value = user.name || user.fullName || "—";
+  el("accEmail").value = user.email || "—";
+
+  el("accountModal")?.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+}
+
+function closeAccountModal() {
+  el("accountModal")?.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("modal-open");
+}
+
+function openAddModal() {
+  el("addRecipeModal")?.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+}
+
+function closeAddModal() {
+  el("addRecipeModal")?.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("modal-open");
+}
+
+function toggleFilterPanel() {
+  const split = el("filterSplitPanel");
+  const mount = el("filterResultsMount");
+  const recipesPanel = el("recipesPanel");
+
+  if (!split || !mount || !recipesPanel) return;
+
+  const isOpen = !split.classList.contains("hidden");
+
+  if (isOpen) {
+    // închide filtrarea: ascunde split + rețetele rămân în pagină
+    split.classList.add("hidden");
+    // pune recipesPanel înapoi în container (main)
+    split.parentElement?.insertBefore(recipesPanel, el("recipeModal"));
+  } else {
+    // deschide filtrarea: arată split + mută recipesPanel în coloana din dreapta
+    split.classList.remove("hidden");
+    mount.appendChild(recipesPanel);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
 function updateAddFormAccess() {
     const user = getCurrentUser();
     const form = el("addRecipeForm");
@@ -175,6 +223,9 @@ function updateAddFormAccess() {
 
     const controls = form.querySelectorAll("input, textarea, button[type='submit']");
     const isGuest = !user;
+
+    const openBtn = el("openAddRecipeBtn");
+    if (openBtn) openBtn.disabled = isGuest;
 
     // Guest: blochează postarea
     controls.forEach(c => (c.disabled = isGuest));
@@ -216,6 +267,13 @@ function renderUserHeader() {
             location.reload();
         };
     }
+
+    // Click pe "Salut, Nume!" -> deschide contul meu
+    hello.onclick = () => {
+    const user = getCurrentUser();
+    if (!user) return;
+    openAccountModal();
+    };
 }
 
 function recipeCard(recipe) {
@@ -617,6 +675,7 @@ function openRecipeModal(recipe) {
             el("cancelEditBtn").style.display = "inline-flex";
 
             closeModal();
+            openAddModal();
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
 
@@ -726,6 +785,7 @@ async function addRecipeFromForm(e) {
 
         e.target.reset();
         await applyFilter();
+        closeAddModal();
     } catch (err) {
         alert(err.message || "Eroare.");
     }
@@ -741,6 +801,20 @@ function initIndexPage() {
 
     // Filtrare (buton)
     el("applyFilterBtn")?.addEventListener("click", () => applyFilter());
+
+    // Butoane sus
+    el("toggleFilterBtn")?.addEventListener("click", toggleFilterPanel);
+    el("openAddRecipeBtn")?.addEventListener("click", openAddModal);
+
+    // Închide modal add
+    el("closeAddModalBtn")?.addEventListener("click", closeAddModal);
+    el("addRecipeModal")?.addEventListener("click", (ev) => {
+    const t = ev.target;
+    if (t && t.dataset && t.dataset.close === "true") closeAddModal();
+    });
+    document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") closeAddModal();
+    });
 
     // Filtrare live (tastezi și se aplică automat)
     el("nameInput")?.addEventListener("input", () => applyFilter());
@@ -785,6 +859,45 @@ function initIndexPage() {
 
         const cancelBtn = el("cancelEditBtn");
         if (cancelBtn) cancelBtn.style.display = "none";
+    });
+
+        // Account modal close
+    el("closeAccountModalBtn")?.addEventListener("click", closeAccountModal);
+    el("accountModal")?.addEventListener("click", (ev) => {
+    const t = ev.target;
+    if (t && t.dataset && t.dataset.close === "true") closeAccountModal();
+    });
+
+    // Toggle "parola" (nu o putem afișa; doar schimbăm textul)
+    el("toggleAccPasswordBtn")?.addEventListener("click", () => {
+    const inp = el("accPassword");
+    const hint = el("accPasswordHint");
+    if (!inp || !hint) return;
+
+    if (inp.value === "••••••••") {
+        inp.value = "Parola nu poate fi afișată";
+        hint.textContent = "Parola reală nu este stocată în clar. Folosește schimbarea parolei.";
+    } else {
+        inp.value = "••••••••";
+        hint.textContent = "Din motive de securitate, parola nu poate fi afișată. Poți doar să o schimbi.";
+    }
+    });
+
+    // Toggle show/hide pentru parola NOUĂ (asta e ok)
+    el("toggleNewPasswordBtn")?.addEventListener("click", () => {
+    const inp = el("newPassword");
+    if (!inp) return;
+    inp.type = inp.type === "password" ? "text" : "password";
+    });
+
+    // Buton "Salvează parola" (UI only, până ai endpoint)
+    el("saveNewPasswordBtn")?.addEventListener("click", () => {
+    const v = el("newPassword")?.value || "";
+    if (v.length < 6) {
+        alert("Parola nouă trebuie să aibă minim 6 caractere.");
+        return;
+    }
+    alert("UI ok ✅. Pentru salvare reală îți trebuie endpoint backend (change-password).");
     });
 
     if (getCurrentUser()) {

@@ -330,3 +330,32 @@ body.modal-open { overflow: hidden; }
 .fav-btn:not(.is-fav){
   color: var(--text);  /* inimă goală albă */
 }
+
+.hidden { display: none !important; }
+
+.btn:disabled,
+.icon-btn:disabled,
+input:disabled,
+textarea:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* Hello clickable */
+.hello{
+  cursor: pointer;
+  user-select: none;
+}
+.hello:hover{
+  text-decoration: underline;
+}
+
+/* Password row with eye */
+.password-row{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.password-row input{
+  flex:1;
+}
