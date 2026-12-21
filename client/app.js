@@ -117,6 +117,29 @@ async function createRecipeAPI(recipe) {
     return data;
 }
 
+const CHANGE_PASSWORD_ERRORS = {
+    "Current password is incorrect": "Parola actuală este greșită.",
+    "New password must differ from current password": "Parola nouă trebuie să fie diferită de cea actuală.",
+    "Password min 6 chars": "Parola nouă trebuie să aibă minim 6 caractere.",
+    "Missing token": "Sesiunea a expirat. Autentifică-te din nou.",
+    "Invalid token": "Sesiunea a expirat. Autentifică-te din nou.",
+};
+
+async function changePasswordAPI(currentPassword, newPassword) {
+    const token = getToken();
+    const r = await fetch(`${API_BASE}/auth/change-password`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+        },
+        body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(CHANGE_PASSWORD_ERRORS[data.error] || data.error || "Eroare la schimbarea parolei.");
+    return data;
+}
+
 async function updateRecipeAPI(id, recipe) {
     const token = getToken();
     const r = await fetch(`${API_BASE}/recipes/${id}`, {
@@ -891,13 +914,26 @@ function initIndexPage() {
     });
 
     // Buton "Salvează parola" (UI only, până ai endpoint)
-    el("saveNewPasswordBtn")?.addEventListener("click", () => {
-    const v = el("newPassword")?.value || "";
-    if (v.length < 6) {
-        alert("Parola nouă trebuie să aibă minim 6 caractere.");
-        return;
+    el("saveNewPasswordBtn")?.addEventListener("click", async () => {
+    const current = el("currentPassword")?.value || "";
+    const next = el("newPassword")?.value || "";
+    const msg = el("changePasswordMsg");
+    const btn = el("saveNewPasswordBtn");
+
+    if (!current) { if (msg) msg.textContent = "Introdu parola actuală."; return; }
+    if (next.length < 6) { if (msg) msg.textContent = "Parola nouă trebuie să aibă minim 6 caractere."; return; }
+
+    btn.disabled = true;
+    try {
+        await changePasswordAPI(current, next);
+        el("currentPassword").value = "";
+        el("newPassword").value = "";
+        if (msg) msg.textContent = "Parola a fost schimbată ✅";
+    } catch (err) {
+        if (msg) msg.textContent = err.message || "Eroare la schimbarea parolei.";
+    } finally {
+        btn.disabled = false;
     }
-    alert("UI ok ✅. Pentru salvare reală îți trebuie endpoint backend (change-password).");
     });
 
     if (getCurrentUser()) {

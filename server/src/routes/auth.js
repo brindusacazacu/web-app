@@ -2,6 +2,7 @@ import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { User } from "../models/User.js";
+import { requireAuth } from "../middleware/auth.js";
 
 export const authRouter = express.Router();
 
@@ -43,6 +44,33 @@ authRouter.post("/login", async (req, res) => {
     });
 
     res.json({ token, user: { id: user._id, name: user.name, email: user.email } });
+  } catch {
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+authRouter.post("/change-password", requireAuth, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ error: "Current and new password required" });
+    }
+    if (String(newPassword).length < 6) return res.status(400).json({ error: "Password min 6 chars" });
+
+    const user = await User.findById(req.user.userId);
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    const ok = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!ok) return res.status(401).json({ error: "Current password is incorrect" });
+
+    if (await bcrypt.compare(newPassword, user.passwordHash)) {
+      return res.status(400).json({ error: "New password must differ from current password" });
+    }
+
+    user.passwordHash = await bcrypt.hash(newPassword, 10);
+    await user.save();
+
+    res.json({ ok: true });
   } catch {
     res.status(500).json({ error: "Server error" });
   }

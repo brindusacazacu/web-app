@@ -226,9 +226,14 @@ smântână de gătit - 200 ml"></textarea>
                         <p class="muted" style="margin-top:0;">Aici scrii parola nouă. Ochiul doar o arată/ascunde.</p>
 
                         <div class="field">
-                            <label>Parola nouă</label>
+                            <label for="currentPassword">Parola actuală</label>
+                            <input id="currentPassword" type="password" placeholder="Parola actuală" autocomplete="current-password">
+                        </div>
+
+                        <div class="field">
+                            <label for="newPassword">Parola nouă</label>
                             <div class="password-row">
-                                <input id="newPassword" type="password" placeholder="Noua parolă">
+                                <input id="newPassword" type="password" placeholder="Noua parolă (minim 6 caractere)" autocomplete="new-password">
                                 <button class="icon-btn" id="toggleNewPasswordBtn" type="button"
                                     aria-label="Arată / ascunde parola nouă">👁</button>
                             </div>
@@ -238,9 +243,7 @@ smântână de gătit - 200 ml"></textarea>
                             <button class="btn ghost" type="button" id="saveNewPasswordBtn">Salvează parola</button>
                         </div>
 
-                        <small class="hint">
-                            Notă: pentru salvare reală trebuie un endpoint backend (ex: /api/auth/change-password).
-                        </small>
+                        <small class="hint" id="changePasswordMsg"></small>
                     </div>
                 </div>
             </div>
